@@ -2,6 +2,12 @@ name: Build Nova Studio APK
 
 on:
   workflow_dispatch:
+    inputs:
+      source_version:
+        description: "Nova Studio source release tag"
+        required: true
+        default: "v0.2.0"
+        type: string
 
 permissions:
   contents: read
@@ -21,10 +27,11 @@ jobs:
       - name: Download Nova Studio source
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_VERSION: ${{ inputs.source_version }}
         run: |
-          gh release download v0.1.0 --repo y9690210-dev/Nova-Forge --pattern 'nova-studio-source.1.zip'
+          gh release download "$SOURCE_VERSION" --repo y9690210-dev/Nova-Forge --pattern 'Nova-Studio-Source-v0.2.0.zip'
           mkdir source
-          unzip -q nova-studio-source.1.zip -d source
+          unzip -q Nova-Studio-Source-v0.2.0.zip -d source
           test -f source/rustudio-main/tools/android/build-apk.sh
 
       - name: Set up Rust and Android target
