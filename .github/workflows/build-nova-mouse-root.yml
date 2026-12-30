@@ -1,0 +1,42 @@
+name: Build Nova Mouse Root module
+
+on:
+  push:
+    branches:
+      - nova-mouse-root-v0.1.0
+    paths:
+      - "nova-mouse-root/**"
+      - ".github/workflows/build-nova-mouse-root.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate module structure
+        run: |
+          test -f nova-mouse-root/module.prop
+          test -f nova-mouse-root/service.sh
+          test -f nova-mouse-root/uninstall.sh
+          grep -q '^id=novamouse_root$' nova-mouse-root/module.prop
+
+      - name: Package KernelSU module
+        run: |
+          cd nova-mouse-root
+          zip -r ../Nova-Mouse-Root-v0.1.0.zip module.prop service.sh uninstall.sh README.md
+          cd ..
+          unzip -l Nova-Mouse-Root-v0.1.0.zip
+
+      - name: Upload module ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nova-Mouse-Root-v0.1.0
+          path: Nova-Mouse-Root-v0.1.0.zip
+          if-no-files-found: error
+          retention-days: 14
