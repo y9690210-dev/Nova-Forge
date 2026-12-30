@@ -1,25 +1,27 @@
 # Nova Mouse Root 0.1.0
 
-Initial KernelSU module prototype for investigating the USB mouse edge/input issue.
+**Status: experimental integration scaffold — not yet a working Roblox camera fix.**
 
-## What this version does
-- Runs a one-shot diagnostic as root after Android finishes booting.
-- Saves Android build details, Linux input-device capabilities, Android InputManager state, and visible uinput nodes to:
-  `/data/adb/novamouse/diagnostic.txt`
-- Does not change display size, DPI, pointer speed, input configuration, or game settings.
-- Does not inject, duplicate, block, or rewrite mouse events.
+## Purpose
+Nova Mouse targets the Roblox Android OTG mouse problem where camera rotation stops when the pointer reaches the edge of the screen. The intended behavior is Android relative pointer capture (continuous 360-degree camera movement), without changing display density or resolution.
 
-## Why this is diagnostic-only
-A reliable global relative-pointer correction needs a validated input-event pipeline. Blindly replaying events through uinput can cause duplicated clicks, feedback loops, stuck buttons, or input loss. This release first gathers the device information needed to design that pipeline safely.
+## Required components
+- KernelSU Next: installs and manages this root module.
+- ZygiskNext + LSPosed (JingMatrix-compatible): required to load the app-process hook.
+- A separate LSPosed companion APK containing the Nova Pointer Capture hook.
 
-## Install
-Flash the ZIP from KernelSU Next > Modules, then reboot. The module does not need an app UI in this diagnostic release.
+**Important:** this ZIP only installs the KernelSU-side scaffold and diagnostic. It does not contain the LSPosed companion APK and does not currently change Roblox input behavior. Installing this ZIP alone will not fix the mouse.
 
-## Retrieve the report
-The report is stored at `/data/adb/novamouse/diagnostic.txt`. Read it with a root-capable file manager or retrieve it with an appropriate root shell.
+## Compatibility
+The hook must be validated against the exact Roblox Android build and its native library. Roblox updates can change internal symbols and break compatibility. No compatibility claim is made for Moto G24 until tested on-device.
 
-## Remove
-Disable or uninstall the module in KernelSU Next. The uninstall hook removes its diagnostic directory. No persistent Android input setting is changed.
+## Safety
+- No DPI, resolution, refresh-rate, or global input settings are changed.
+- The diagnostic is read-only and writes to `/data/adb/novamouse/diagnostic.txt`.
+- Do not use scripts that disable Android security or conceal root from an app. If Roblox refuses to run on a rooted setup, stop and review the game's supported requirements.
 
-## Device target
-Designed as an initial diagnostic for Android 14 / arm64, including the Motorola Moto G24. Compatibility is not yet confirmed.
+## Install / remove
+Install the ZIP in KernelSU Next, then reboot only if KernelSU requests it. To remove, uninstall **Nova Mouse Root** from KernelSU. The uninstall script removes its diagnostic directory.
+
+## Next development step
+Build and test the separate LSPosed companion APK, then package it with a verified compatibility check. Until that exists, this project is a scaffold, not a completed fix.
