@@ -1,0 +1,6 @@
+id=novamouse_root
+name=Nova Mouse Root
+version=0.1.0
+versionCode=1
+author=Nova Forge
+description=Initial diagnostic foundation for USB mouse input on Android. Does not modify or inject input events yet.
